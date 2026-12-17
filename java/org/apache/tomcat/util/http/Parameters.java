@@ -84,6 +84,13 @@ public final class Parameters {
         this.limit = limit;
     }
 
+    /**
+     * @return The number of parameters processed so far
+     */
+    public int size() {
+        return parameterCount;
+    }
+
     public String getEncoding() {
         return encoding;
     }
@@ -197,14 +204,14 @@ public final class Parameters {
             return;
         }
 
-        parameterCount ++;
-        if (limit > -1 && parameterCount > limit) {
+        if (limit > -1 && parameterCount >= limit) {
             // Processing this parameter will push us over the limit. ISE is
             // what Request.parseParts() uses for requests that are too big
             setParseFailedReason(FailReason.TOO_MANY_PARAMETERS);
             throw new IllegalStateException(sm.getString(
                     "parameters.maxCountFail", Integer.valueOf(limit)));
         }
+        parameterCount++;
 
         ArrayList<String> values = paramHashValues.get(key);
         if (values == null) {
